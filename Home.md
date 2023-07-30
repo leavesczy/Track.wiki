@@ -92,6 +92,6 @@ toastTrace {
 
 # 三、接入说明
 
-- Trace 在 AGP 7.0+ 和 8.0+ 均已测试通过，更低版本的 AGP 则没有特意进行试验
-- Trace 目前刚处于起步阶段，可能还会存在一些 bug，但由于 Trace 是以 Gradle Plugin 的形式引入到项目中的，引入成本和移除成本都很低，有需要的话还是值得一试
-- Trace 目前托管在 GradlePluginPortal，可以在 [Trace](https://plugins.gradle.org/plugin/io.github.leavesczy.trace) 查看
+- Trace 在 AGP 7.0+ 和 8.0+ 均已测试通过，更低版本的 AGP 则没有再特意进行试验
+- Trace 目前处于刚起步阶段，可能还会存在一些 bug，但由于 Trace 是以 Gradle Plugin 的形式引入到项目中的，引入成本和移除成本都很低，有需要的话还是值得一试的
+- Trace Plugin 也托管到了 GradlePluginPortal，可以在 [Trace](https://plugins.gradle.org/plugin/io.github.leavesczy.trace) 查看
