@@ -8,6 +8,9 @@ Trace 是一个适用于 Android 的字节码插桩库
 - 替换 Class 的继承关系。可用于非侵入式地实现监控大图加载的功能
 - 修复 Toast 在 Android 7.1 上的系统 bug。用于解决在 Android 7.1 系统上 Toast 由于 WindowToken 失效从而导致应用崩溃的问题
 
+相关联的文章：
+- [Android 字节码插桩库，也许有你需要的](https://juejin.cn/post/7261599630826635320)
+
 # 二、引入
 
 在项目根目录下的 `build.gradle` 或者 `build.gradle.kts` 中引入插件
