@@ -171,11 +171,8 @@ object ViewClickMonitor {
 
     private var lastClickTime = 0L
 
-    private var clickIndex = 0
-
     @JvmStatic
     fun isEnabled(view: View): Boolean {
-        clickIndex++
         val currentTime = SystemClock.elapsedRealtime()
         val isEnabled = currentTime - lastClickTime > MIN_DURATION
         if (isEnabled) {
