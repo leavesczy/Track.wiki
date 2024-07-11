@@ -1,4 +1,4 @@
-# 一、Trace
+# 一、Track
 
 一个适用于 Android 的字节码插桩库
 
@@ -23,28 +23,19 @@
 在项目根目录下的 `build.gradle.kts` 或者 `build.gradle` 中引入插件
 
 ```kotlin
-//kts
 plugins {
-    id("io.github.leavesczy.trace").version("latestVersion").apply(false)
+    id("io.github.leavesczy.track").version("latestVersion").apply(false)
 }
 ```
 
-```kotlin
-//grovy
-plugins {
-    id "io.github.leavesczy.trace" version "latestVersion" apply false
-}
-```
-
-在项目主模块下的 `build.gradle.kts` 或者 `build.gradle` 中应用插件，需要哪些功能点就为其设置对应的参数
+在项目主模块中应用插件，需要哪些功能点就为其设置对应的参数
 
 ```kotlin
-//kts
 plugins {
-    id("io.github.leavesczy.trace")
+    id("io.github.leavesczy.track")
 }
 
-viewClickTrace {
+viewClickTrack {
     onClickClass = ""
     onClickMethodName = ""
     uncheckViewOnClickAnnotation = ""
@@ -52,64 +43,32 @@ viewClickTrace {
     exclude = setOf()
 }
 
-composeClickTrace {
+composeClickTrack {
     onClickClass = ""
     onClickWhiteList = ""
 }
 
-replaceClassTrace {
+replaceClassTrack {
     originClass = ""
     targetClass = ""
     include = setOf()
     exclude = setOf()
 }
 
-toastTrace {
+toastTrack {
     toasterClass = ""
     showToastMethodName = ""
 }
 ```
 
-```kotlin
-//grovy
-plugins {
-    id("io.github.leavesczy.trace")
-}
+# 三、viewClickTrack
 
-viewClickTrace {
-    onClickClass = ""
-    onClickMethodName = ""
-    uncheckViewOnClickAnnotation = ""
-    include = []
-    exclude = []
-}
-
-composeClickTrace {
-    onClickClass = ""
-    onClickWhiteList = ""
-}
-
-replaceClassTrace {
-    originClass = ""
-    targetClass = ""
-    include = []
-    exclude = []
-}
-
-toastTrace {
-    toasterClass = ""
-    showToastMethodName = ""
-}
-```
-
-# 三、viewClickTrace
-
-viewClickTrace 用于为 Android 原生的 View 体系实现双击防抖功能
+viewClickTrack 用于为 Android 原生的 View 体系实现双击防抖功能
 
 开发者一共需要设置两个必填参数和三个可选参数
 
 ```kotlin
-viewClickTrace {
+viewClickTrack {
     //必填参数
     onClickClass = ""
     onClickMethodName = ""
@@ -120,7 +79,7 @@ viewClickTrace {
 }
 ```
 
-viewClickTrace 实现应用双击防抖功能的本质，就是为项目中所有 `View.OnClickListener` 的回调方法都插入一段逻辑代码，该段代码会计算前后两次点击事件的时间间隔，如果判断到时间间隔小于某个阈值的话就直接 return，否则就让其继续执行
+viewClickTrack 实现应用双击防抖功能的本质，就是为项目中所有 `View.OnClickListener` 的回调方法都插入一段逻辑代码，该段代码会计算前后两次点击事件的时间间隔，如果判断到时间间隔小于某个阈值的话就直接 return，否则就让其继续执行
 
 伪代码如下所示
 
@@ -143,9 +102,9 @@ view.setOnClickListener(object : View.OnClickListener {
 })
 ```
 
-开发者需要在自己的项目中提供一个方法，用于承接 viewClickTrace 转发的所有 View 点击事件。viewClickTrace 就负责将开发者提供的 `ViewClickMonitor.isEnabled(View)` 方法插入到 `View.OnClickListener` 的回调函数中，由方法返回值来决定是否要执行本次点击事件
+开发者需要在自己的项目中提供一个方法，用于承接 viewClickTrack 转发的所有 View 点击事件。viewClickTrack 就负责将开发者提供的 `ViewClickMonitor.isEnabled(View)` 方法插入到 `View.OnClickListener` 的回调函数中，由方法返回值来决定是否要执行本次点击事件
 
-ViewClickMonitor 的包名、类名、方法名均可以随意命名，viewClickTrace 仅要求其包含一个静态方法，方法签名和 `isEnabled` 保持一致即可，返回值为 true 即代表允许执行本次点击事件
+ViewClickMonitor 的包名、类名、方法名均可以随意命名，viewClickTrack 仅要求其包含一个静态方法，方法签名和 `isEnabled` 保持一致即可，返回值为 true 即代表允许执行本次点击事件
 
 ```kotlin
 object ViewClickMonitor {
@@ -163,7 +122,7 @@ object ViewClickMonitor {
 例如，开发者可以照着以下代码来实现 ViewClickMonitor，将每次点击事件的最小时间间隔设为五百毫秒。开发者可以根据自己的需要来进行自定义，不必局限于以下实现
 
 ```kotlin
-package github.leavesczy.trace
+package github.leavesczy.track
 
 object ViewClickMonitor {
 
@@ -184,19 +143,19 @@ object ViewClickMonitor {
 }
 ```
 
-然后将 ViewClickMonitor 的类名和对应的方法名传给 viewClickTrace 即可
+然后将 ViewClickMonitor 的类名和对应的方法名传给 viewClickTrack 即可
 
 ```kotlin
-viewClickTrace {
-    onClickClass = "github.leavesczy.trace.ViewClickMonitor"
+viewClickTrack {
+    onClickClass = "github.leavesczy.track.ViewClickMonitor"
     onClickMethodName = "isEnabled"
 }
 ```
 
-在默认情况下，viewClickTrace 会对整个项目中的所有 `onClick` 事件均进行拦截检测。如果想过滤特定的点击事件，或者是想过滤特定类或者是特定包名，可以通过 viewClickTrace 的另外三个可选参数来实现
+在默认情况下，viewClickTrack 会对整个项目中的所有 `onClick` 事件均进行拦截检测。如果想过滤特定的点击事件，或者是想过滤特定类或者是特定包名，可以通过 viewClickTrack 的另外三个可选参数来实现
 
 ```kotlin
-viewClickTrace {
+viewClickTrack {
     //过滤包含特定注解的 onClick 事件
     uncheckViewOnClickAnnotation = ""
     //仅对特定类或者特定包名中的 onClick 事件进行拦截检测
@@ -209,7 +168,7 @@ viewClickTrace {
 例如，开发者可以自己声明一个 UncheckViewOnClick 注解
 
 ```kotlin
-package github.leavesczy.trace
+package github.leavesczy.track
 
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
@@ -228,34 +187,34 @@ findViewById<View>(R.id.tvObjectUnCheck).setOnClickListener(
     })
 ```
 
-`include` 和 `exclude` 两个参数则用于以类名或包名为单位，共同控制 viewClickTrace 的生效范围
+`include` 和 `exclude` 两个参数则用于以类名或包名为单位，共同控制 viewClickTrack 的生效范围
 
-- include 用于设定 viewClickTrace 的生效范围。参数值在为空的情况下代表着对所有模块均生效，传值后则只对参数值代表的模块生效
-- exclude 用于设定 viewClickTrace 的排除范围。用于在 include 限定的范围内再排除特定模块
+- include 用于设定 viewClickTrack 的生效范围。参数值在为空的情况下代表着对所有模块均生效，传值后则只对参数值代表的模块生效
+- exclude 用于设定 viewClickTrack 的排除范围。用于在 include 限定的范围内再排除特定模块
 
-`include` 和 `exclude` 均通过正则表达式来进行传值，viewClickTrace 每当遍历到一个类时，均会拿其类名和 `include` 和 `exclude` 一起进行匹配，均匹配通过后才会对该类进行双击防抖
+`include` 和 `exclude` 均通过正则表达式来进行传值，viewClickTrack 每当遍历到一个类时，均会拿其类名和 `include` 和 `exclude` 一起进行匹配，均匹配通过后才会对该类进行双击防抖
 
 例如，以下参数就表示：
 
 - 包含 UncheckViewOnClick 注解的 `onClick` 回调不会进行双击防抖
-- 仅在 `github.leavesczy.trace.xxx` 包名下的类会进行双击防抖，但 `github.leavesczy.trace.mylibrary.xxx` 包名下的类除外
+- 仅在 `github.leavesczy.track.xxx` 包名下的类会进行双击防抖，但 `github.leavesczy.track.mylibrary.xxx` 包名下的类除外
 
 ```kotlin
-viewClickTrace {
-    uncheckViewOnClickAnnotation = "github.leavesczy.trace.UncheckViewOnClick"
-    include = setOf("^github\\.leavesczy\\.trace.*")
-    exclude = setOf("^github\\.leavesczy\\.trace\\.mylibrary.*")
+viewClickTrack {
+    uncheckViewOnClickAnnotation = "github.leavesczy.track.UncheckViewOnClick"
+    include = setOf("^github\\.leavesczy\\.track.*")
+    exclude = setOf("^github\\.leavesczy\\.track\\.mylibrary.*")
 }
 ```
 
-# 四、composeClickTrace
+# 四、composeClickTrack
 
-composeClickTrace 用于为 Jetpack Compose 实现双击防抖功能
+composeClickTrack 用于为 Jetpack Compose 实现双击防抖功能
 
 开发者一共需要设置一个必填参数和一个可选参数
 
 ```kotlin
-composeClickTrace {
+composeClickTrack {
     //必填参数
     onClickClass = ""
     //可选参数
@@ -278,7 +237,7 @@ class ComposeOnClick(private val onClick: () -> Unit) : Function0<Unit> {
 例如，开发者可以照着以下代码来实现 ComposeOnClick
 
 ```kotlin
-package github.leavesczy.trace
+package github.leavesczy.track
 
 class ComposeOnClick(private val onClick: () -> Unit) : Function0<Unit> {
 
@@ -307,20 +266,20 @@ class ComposeOnClick(private val onClick: () -> Unit) : Function0<Unit> {
 例如，以下参数就表示：`Modifier.clickable` 和 `Modifier.combinedClickable` 方法触发的点击事件均会被移交给 ComposeOnClick 处理，`onClickLabel` 属性值为 `notCheck` 的点击事件除外
 
 ```kotlin
-composeClickTrace {
-    onClickClass = "github.leavesczy.trace.ComposeOnClick"
+composeClickTrack {
+    onClickClass = "github.leavesczy.track.ComposeOnClick"
     onClickWhiteList = "notCheck"
 }
 ```
 
-# 五、replaceClassTrace
+# 五、replaceClassTrack
 
-replaceClassTrace 用于替换项目中类的继承关系
+replaceClassTrack 用于替换项目中类的继承关系
 
-也就是说，replaceClassTrace 会将项目中每一个 `originClass` 的直接子类，均将其改为直接继承于 `targetClass`。此外，replaceClassTrace 还包含 `include` 和 `exclude` 两个可选参数，其作用和 viewClickTrace 中的同名参数一致
+也就是说，replaceClassTrack 会将项目中每一个 `originClass` 的直接子类，均将其改为直接继承于 `targetClass`。此外，replaceClassTrack 还包含 `include` 和 `exclude` 两个可选参数，其作用和 viewClickTrack 中的同名参数一致
 
 ```kotlin
-replaceClassTrace {
+replaceClassTrack {
     //必填参数
     originClass = "x"
     targetClass = "x"
@@ -332,38 +291,38 @@ replaceClassTrace {
 
 这个功能有什么意义呢？
 
-举个例子。假设现在要来检测项目中的所有 ImageView 加载的图片尺寸是否过大，此时我们就可以自定义实现一个 ImageView 的子类 MonitorImageView，在其中实现好大图检测的功能，然后再通过 replaceClassTrace 将所有直接继承于 ImageView 的子类均改为直接继承于 MonitorImageView，从而使得大图检测的功能对整个项目均能生效，而且还不必手动修改现有代码
+举个例子。假设现在要来检测项目中的所有 ImageView 加载的图片尺寸是否过大，此时我们就可以自定义实现一个 ImageView 的子类 MonitorImageView，在其中实现好大图检测的功能，然后再通过 replaceClassTrack 将所有直接继承于 ImageView 的子类均改为直接继承于 MonitorImageView，从而使得大图检测的功能对整个项目均能生效，而且还不必手动修改现有代码
 
 例如，以下参数就表示：将项目中所有直接继承于 ImageView 的子类，均改为直接继承于 MonitorImageView，但类名为 IgnoreImageView 的子类除外
 
 ```kotlin
-replaceClassTrace {
+replaceClassTrack {
     originClass = "android.widget.ImageView"
-    targetClass = "github.leavesczy.trace.MonitorImageView"
+    targetClass = "github.leavesczy.track.MonitorImageView"
     include = setOf()
     exclude = setOf(".*\\.IgnoreImageView\$")
 }
 ```
 
-# 六、toastTrace
+# 六、toastTrack
 
-toastTrace 用于聚拢项目中所有调用系统 Toast 的显示操作，用于解决 Android 7.1 系统中 Toast 由于 WindowToken 失效从而导致应用崩溃的问题
+toastTrack 用于聚拢项目中所有调用系统 Toast 的显示操作，用于解决 Android 7.1 系统中 Toast 由于 WindowToken 失效从而导致应用崩溃的问题
 
 开发者一共需要设置两个必填参数
 
 ```kotlin
-toastTrace {
+toastTrack {
     toasterClass = ""
     showToastMethodName = ""
 }
 ```
 
-开发者需要在自己的项目中提供一个方法，用于承接 toastTrace 转发的所有 Toast 显示操作。toastTrace 就负责将项目中所有调用了 `toast.show()` 的操作都聚拢到开发者指定的方法下，开发者可以在该方法内对 Android 7.1 中 Toast 的系统 bug 进行修复
+开发者需要在自己的项目中提供一个方法，用于承接 toastTrack 转发的所有 Toast 显示操作。toastTrack 就负责将项目中所有调用了 `toast.show()` 的操作都聚拢到开发者指定的方法下，开发者可以在该方法内对 Android 7.1 中 Toast 的系统 bug 进行修复
 
-例如，开发者可以像以下代码一样来承接 `toast.show()` 操作，在 Android 7.1 系统版本上捕获系统抛出的异常。Toaster 的包名、类名、方法名均可以随意命名，toastTrace 仅要求其包含一个静态方法，方法签名符合 `showToast` 的规则即可
+例如，开发者可以像以下代码一样来承接 `toast.show()` 操作，在 Android 7.1 系统版本上捕获系统抛出的异常。Toaster 的包名、类名、方法名均可以随意命名，toastTrack 仅要求其包含一个静态方法，方法签名符合 `showToast` 的规则即可
 
 ```kotlin
-package github.leavesczy.trace
+package github.leavesczy.track
 
 object Toaster {
 
@@ -406,11 +365,11 @@ object Toaster {
 }
 ```
 
-然后，将 Toaster 对应的全路径和方法名传给 toastTrace 即可
+然后，将 Toaster 对应的全路径和方法名传给 toastTrack 即可
 
 ```kotlin
-toastTrace {
-    toasterClass = "github.leavesczy.trace.Toaster"
+toastTrack {
+    toasterClass = "github.leavesczy.track.Toaster"
     showToastMethodName = "showToast"
 }
 ```
